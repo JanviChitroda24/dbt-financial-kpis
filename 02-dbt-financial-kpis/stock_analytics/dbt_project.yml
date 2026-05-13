@@ -1,4 +1,3 @@
-cat > dbt_project.yml << 'EOF'
 name: 'stock_analytics'
 version: '1.0.0'
 config-version: 2
@@ -27,4 +26,3 @@ models:
     marts:
       +materialized: table
       +schema: marts
-EOF

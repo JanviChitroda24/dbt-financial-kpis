@@ -1,0 +1,73 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw stock market data loaded from Yahoo Finance via Project 01 Snowflake pipeline"
+    database: MARKET_DATA_DB
+    schema: STOCK_ANALYTICS
+    
+    config:
+      freshness:
+        warn_after:
+          count: 2
+          period: day
+        error_after:
+          count: 7
+          period: day
+      loaded_at_field: _loaded_at
+    
+    tables:
+      - name: raw_stock_prices
+        description: "Daily OHLCV stock price data for 25 tickers (2020–2026). Loaded incrementally via Snowflake stream + task."
+        columns:
+          - name: date
+            description: "Trading date"
+            tests:
+              - not_null
+          - name: ticker
+            description: "Stock ticker symbol (e.g., NVDA, AAPL)"
+            tests:
+              - not_null
+          - name: close
+            description: "Closing price for the trading day"
+            tests:
+              - not_null
+          - name: high
+            description: "Highest price during the trading day"
+          - name: low
+            description: "Lowest price during the trading day"
+          - name: open
+            description: "Opening price for the trading day"
+          - name: volume
+            description: "Number of shares traded"
+          - name: _loaded_at
+            description: "Timestamp when the row was loaded into Snowflake (audit trail)"
+          - name: _source_file
+            description: "Name of the source file from which the row was loaded"
+          - name: _batch_id
+            description: "Batch identifier for the load operation"
+
+      - name: raw_company_metadata
+        description: "Company reference data — ticker, name, sector, industry, market cap. One row per ticker."
+        columns:
+          - name: ticker
+            description: "Stock ticker symbol — primary key"
+            tests:
+              - unique
+              - not_null
+          - name: company_name
+            description: "Full legal company name"
+            tests:
+              - not_null
+          - name: sector
+            description: "GICS sector classification (e.g., Technology, Healthcare)"
+            tests:
+              - not_null
+          - name: industry
+            description: "GICS industry classification"
+          - name: market_cap
+            description: "Market capitalization in USD (as of data pull date)"
+          - name: country
+            description: "Country of incorporation"
+          - name: exchange
+            description: "Exchange code (NMS = NASDAQ, NYQ = NYSE)"
