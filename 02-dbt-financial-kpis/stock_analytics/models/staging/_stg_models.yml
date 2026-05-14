@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_stock_prices
+    description: "Cleaned, deduplicated daily stock prices. One row per ticker per trading date. Prices rounded to 2 decimal places. Includes sanity flags for invalid data."
+    columns:
+      - name: trading_date
+        description: "Trading date (renamed from 'date' to avoid reserved word conflicts)"
+        tests:
+          - not_null
+      - name: ticker
+        description: "Stock ticker symbol"
+        tests:
+          - not_null
+      - name: close_price
+        description: "Closing price, rounded to 2 decimal places"
+        tests:
+          - not_null
+      - name: volume
+        description: "Number of shares traded"
+      - name: _is_invalid_price
+        description: "Flag: true if close price is zero or negative"
+      - name: _is_invalid_range
+        description: "Flag: true if high < low (data quality issue)"
+
+    tests:
+      - unique:
+          column_name: "ticker || '-' || trading_date"
+
+  - name: stg_company_metadata
+    description: "Company reference data with derived market cap tier. One row per ticker."
+    columns:
+      - name: ticker
+        description: "Stock ticker symbol — primary key"
+        tests:
+          - unique
+          - not_null
+      - name: market_cap_tier
+        description: "Derived classification: Mega Cap (>$200B), Large Cap (>$10B), Mid Cap (>$2B), Small Cap (>$300M), Micro Cap"
