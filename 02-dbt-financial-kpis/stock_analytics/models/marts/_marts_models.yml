@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dim_company
+    description: "Company dimension with current metadata, market cap tier, and SCD-2 change history count. One row per ticker."
+    columns:
+      - name: ticker
+        description: "Primary key"
+        tests:
+          - unique
+          - not_null
+      - name: market_cap_tier
+        description: "Derived: Mega/Large/Mid/Small/Micro Cap"
+      - name: has_metadata_changes
+        description: "Boolean: true if company metadata has changed since tracking began"
+
+  - name: fct_daily_stock_performance
+    description: "Central fact table — daily stock performance with all financial KPIs. Includes price data, returns, moving averages, RSI, Bollinger Bands, and trading signals."
+    columns:
+      - name: trading_date
+        tests:
+          - not_null
+      - name: ticker
+        tests:
+          - not_null
+      - name: rsi_signal
+        description: "Overbought (RSI>70), Oversold (RSI<30), or Neutral"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Overbought', 'Oversold', 'Neutral']
+              config:
+                where: "rsi_signal is not null"
+      - name: bollinger_pct_b
+        description: "%B indicator: 0 = at lower band, 1 = at upper band, >1 = above upper band"
+
+  - name: fct_sector_comparison
+    description: "Sector-level daily aggregates — average return, volatility, RSI, momentum signals."
+    columns:
+      - name: trading_date
+        tests:
+          - not_null
+      - name: sector
+        tests:
+          - not_null
+      - name: sector_momentum
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Sector Bullish', 'Sector Bearish', 'Mixed']
+
+  - name: fct_sharpe_ratio
+    description: "Monthly Sharpe ratio per ticker — risk-adjusted return metric. Annualized using sqrt(252). Requires >= 15 trading days per month."
+    columns:
+      - name: ticker
+        tests:
+          - not_null
+      - name: annualized_sharpe
+        description: "Annualized Sharpe ratio. >2 = Excellent, >1 = Good, >0 = Below Average, <0 = Negative"
