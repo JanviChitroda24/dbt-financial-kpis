@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: int_stock_returns
+    description: "Daily stock returns with gain/loss split for momentum indicators. Filters out invalid price/range records from staging."
+    columns:
+      - name: trading_date
+        tests:
+          - not_null
+      - name: ticker
+        tests:
+          - not_null
+      - name: daily_return_pct
+        description: "Daily return as percentage. NULL for first trading day per ticker (no previous close)."
+      - name: gain
+        description: "Positive price change (0 if price went down). Used for RSI calculation."
+      - name: loss
+        description: "Absolute value of negative price change (0 if price went up). Used for RSI calculation."
+
+  - name: int_stock_metrics
+    description: "Rolling financial metrics: moving averages (7/30/200-day), 30-day volatility, RSI-14, Bollinger Bands (20-day), volume ratio. NULL values indicate insufficient history for the window."
+    columns:
+      - name: ma_7d
+        description: "7-day simple moving average of close price. NULL for first 6 rows per ticker."
+      - name: ma_30d
+        description: "30-day simple moving average. NULL for first 29 rows."
+      - name: ma_200d
+        description: "200-day simple moving average. NULL for first 199 rows."
+      - name: rsi_14d
+        description: "14-day Relative Strength Index. 0-100 scale. >70 = overbought, <30 = oversold."
+      - name: bollinger_upper
+        description: "Upper Bollinger Band: 20-day MA + 2 standard deviations"
+      - name: bollinger_lower
+        description: "Lower Bollinger Band: 20-day MA - 2 standard deviations"
