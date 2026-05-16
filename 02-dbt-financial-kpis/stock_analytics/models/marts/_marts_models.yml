@@ -5,55 +5,204 @@ models:
     description: "Company dimension with current metadata, market cap tier, and SCD-2 change history count. One row per ticker."
     columns:
       - name: ticker
-        description: "Primary key"
+        description: "Stock ticker symbol — primary key"
         tests:
           - unique
           - not_null
+      - name: company_name
+        description: "Full legal company name"
+      - name: sector
+        description: "Current GICS sector classification"
+      - name: industry
+        description: "Current GICS industry classification"
+      - name: market_cap
+        description: "Market capitalization in USD"
       - name: market_cap_tier
-        description: "Derived: Mega/Large/Mid/Small/Micro Cap"
+        description: "Derived: Mega Cap (>$200B), Large Cap (>$10B), Mid Cap (>$2B), Small Cap (>$300M), Micro Cap"
+      - name: country
+        description: "Country of incorporation"
+      - name: exchange
+        description: "Exchange code (NMS = NASDAQ, NYQ = NYSE)"
+      - name: metadata_versions
+        description: "Total number of SCD-2 versions tracked for this company. 1 = never changed."
+      - name: first_tracked_at
+        description: "Earliest dbt_valid_from date from snapshot history"
+      - name: last_updated_at
+        description: "Most recent dbt_updated_at from snapshot history"
       - name: has_metadata_changes
-        description: "Boolean: true if company metadata has changed since tracking began"
+        description: "Boolean: true if metadata_versions > 1 (company has had sector/industry/cap changes)"
 
   - name: fct_daily_stock_performance
-    description: "Central fact table — daily stock performance with all financial KPIs. Includes price data, returns, moving averages, RSI, Bollinger Bands, and trading signals."
+    description: "Central fact table — daily stock performance with all financial KPIs. Joins price data, returns, moving averages, RSI, Bollinger Bands, and trading signals with company dimension."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - ticker
+              - trading_date
     columns:
       - name: trading_date
+        description: "Trading date"
         tests:
           - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: "'2019-01-01'"
+                max_value: "current_date()"
       - name: ticker
+        description: "Stock ticker symbol"
         tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: ticker
+      - name: company_name
+        description: "Full company name (from dim_company)"
+      - name: sector
+        description: "GICS sector (from dim_company)"
+      - name: industry
+        description: "GICS industry (from dim_company)"
+      - name: market_cap_tier
+        description: "Market cap classification (from dim_company)"
+      - name: open_price
+        description: "Opening price"
+      - name: high_price
+        description: "Highest price during the day"
+      - name: low_price
+        description: "Lowest price during the day"
+      - name: close_price
+        description: "Closing price — primary price for all calculations"
+        tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+      - name: volume
+        description: "Shares traded"
+      - name: daily_return_pct
+        description: "Daily return as percentage"
+      - name: daily_range_pct
+        description: "Intraday range as percentage of close"
+      - name: ma_7d
+        description: "7-day moving average of close price"
+      - name: ma_30d
+        description: "30-day moving average of close price"
+      - name: ma_200d
+        description: "200-day moving average of close price"
+      - name: volatility_30d
+        description: "30-day rolling standard deviation of daily returns"
+      - name: volume_ratio_30d
+        description: "Today's volume / 30-day avg volume"
+      - name: rsi_14d
+        description: "14-day RSI (0-100)"
+        tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+              config:
+                where: "rsi_14d is not null"
+      - name: bollinger_upper
+        description: "Upper Bollinger Band (20d MA + 2σ)"
+      - name: bollinger_mid
+        description: "Middle Bollinger Band (20d MA)"
+      - name: bollinger_lower
+        description: "Lower Bollinger Band (20d MA - 2σ)"
+      - name: bollinger_pct_b
+        description: "%B indicator: (close - lower) / (upper - lower). 0 = at lower band, 1 = at upper band, >1 = above upper band."
       - name: rsi_signal
-        description: "Overbought (RSI>70), Oversold (RSI<30), or Neutral"
+        description: "Trading signal derived from RSI: Overbought (>70), Oversold (<30), or Neutral"
         tests:
           - accepted_values:
               arguments:
                 values: ['Overbought', 'Oversold', 'Neutral']
               config:
                 where: "rsi_signal is not null"
-      - name: bollinger_pct_b
-        description: "%B indicator: 0 = at lower band, 1 = at upper band, >1 = above upper band"
+      - name: trend_signal_short
+        description: "Short-term trend: Bullish (7d MA > 30d MA) or Bearish (7d MA < 30d MA)"
+      - name: trend_signal_long
+        description: "Long-term trend: Above 200d MA or Below 200d MA"
 
   - name: fct_sector_comparison
-    description: "Sector-level daily aggregates — average return, volatility, RSI, momentum signals."
+    description: "Sector-level daily performance aggregates. Enables cross-sector comparison."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - sector
+              - trading_date
     columns:
       - name: trading_date
+        description: "Trading date"
         tests:
           - not_null
       - name: sector
+        description: "GICS sector name"
         tests:
           - not_null
+      - name: stock_count
+        description: "Number of distinct tickers in this sector on this date"
+      - name: avg_sector_return_pct
+        description: "Equal-weighted average daily return across all stocks in the sector"
+      - name: median_sector_return_pct
+        description: "Median daily return — more robust to outliers than average"
+      - name: max_return_pct
+        description: "Best performing stock's return in the sector for this date"
+      - name: min_return_pct
+        description: "Worst performing stock's return in the sector for this date"
+      - name: sector_dispersion
+        description: "Standard deviation of returns within sector — higher = stocks moving in different directions"
+      - name: avg_sector_rsi
+        description: "Average RSI across stocks in the sector"
+      - name: total_sector_volume
+        description: "Total shares traded across all stocks in the sector"
+      - name: overbought_count
+        description: "Number of stocks with RSI > 70"
+      - name: oversold_count
+        description: "Number of stocks with RSI < 30"
+      - name: bullish_count
+        description: "Number of stocks where 7d MA > 30d MA"
+      - name: bearish_count
+        description: "Number of stocks where 7d MA < 30d MA"
       - name: sector_momentum
+        description: "Sector Bullish (more bullish than bearish stocks), Sector Bearish, or Mixed"
         tests:
           - accepted_values:
               arguments:
                 values: ['Sector Bullish', 'Sector Bearish', 'Mixed']
 
   - name: fct_sharpe_ratio
-    description: "Monthly Sharpe ratio per ticker — risk-adjusted return metric. Annualized using sqrt(252). Requires >= 15 trading days per month."
+    description: "Monthly Sharpe ratio per ticker — risk-adjusted return metric. Annualized by multiplying daily Sharpe by sqrt(252)."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - ticker
+              - month_start
     columns:
       - name: ticker
+        description: "Stock ticker symbol"
         tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: ticker
+      - name: month_start
+        description: "First day of the month"
+        tests:
+          - not_null
+      - name: trading_days
+        description: "Number of trading days in this month for this ticker (minimum 15)"
+      - name: avg_daily_return
+        description: "Average daily return percentage for the month"
+      - name: stddev_daily_return
+        description: "Standard deviation of daily returns for the month"
+      - name: daily_sharpe
+        description: "Daily Sharpe ratio: avg_daily_return / stddev_daily_return. Assumes risk-free rate = 0."
       - name: annualized_sharpe
-        description: "Annualized Sharpe ratio. >2 = Excellent, >1 = Good, >0 = Below Average, <0 = Negative"
+        description: "Annualized Sharpe: daily_sharpe × sqrt(252). >2 = Excellent, >1 = Good, >0 = Below Average, <0 = Negative."
+      - name: sharpe_rating
+        description: "Human-readable rating: Excellent, Good, Below Average, or Negative"
