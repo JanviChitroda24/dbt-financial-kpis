@@ -1,0 +1,52 @@
+version: 2
+
+exposures:
+  - name: executive_performance_dashboard
+    type: dashboard
+    description: "Daily stock performance dashboard for executive team. Shows price trends, RSI signals, sector comparison, and top/bottom performers. Refreshed daily after dbt run completes."
+    owner:
+      name: Janvi Chitroda
+      email: chitroda.j@northeastern.edu
+    depends_on:
+      - ref('fct_daily_stock_performance')
+      - ref('dim_company')
+    config:
+      tags: ['daily', 'executive']
+      meta:
+        refresh_frequency: daily
+        tool: Snowflake Streamlit
+        priority: high
+
+  - name: risk_analysis_report
+    type: analysis
+    description: "Monthly risk report for portfolio management. Uses Sharpe ratio, volatility metrics, and Bollinger Band signals to assess risk-adjusted returns per stock and sector."
+    owner:
+      name: Janvi Chitroda
+      email: chitroda.j@northeastern.edu
+    depends_on:
+      - ref('fct_sharpe_ratio')
+      - ref('fct_stock_vs_benchmark')
+      - ref('fct_daily_stock_performance')
+    config:
+      tags: ['monthly', 'risk']
+      meta:
+        refresh_frequency: monthly
+        tool: Snowflake Worksheet
+        priority: high
+
+  - name: sector_rotation_analysis
+    type: analysis
+    description: "Sector-level momentum and dispersion analysis for sector rotation strategy. Identifies which sectors are trending bullish or bearish and which stocks are outperforming their benchmarks."
+    owner:
+      name: Janvi Chitroda
+      email: chitroda.j@northeastern.edu
+    depends_on:
+      - ref('fct_sector_comparison')
+      - ref('fct_stock_vs_benchmark')
+      - ref('dim_company')
+    config:
+      tags: ['daily', 'strategy']
+      meta:
+        refresh_frequency: daily
+        tool: Snowflake Streamlit
+        priority: medium
