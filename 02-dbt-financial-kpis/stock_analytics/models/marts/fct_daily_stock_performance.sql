@@ -19,12 +19,31 @@
 --   RSI > 70 to RSI > 75, you change ONE model (this one), not the
 --   underlying metric calculations.
 --
+-- INCREMENTAL: only processes new trading dates since last run
+--   On first run (or --full-refresh): builds the entire table
+--   On subsequent runs: merges only new ticker+date combinations
+--   Production impact: ~25 rows/day instead of ~39,772 = 99.9% reduction
+--
 -- GRAIN: one row per ticker per trading date
--- MATERIALIZATION: table (marts are tables for BI performance)
+-- MATERIALIZATION: incremental (merge strategy on ticker + trading_date)
 -- ============================================================================
+
+{{
+    config(
+        materialized='incremental',
+        unique_key=['ticker', 'trading_date'],
+        incremental_strategy='merge',
+        on_schema_change='append_new_columns'
+    )
+}}
 
 with metrics as (
     select * from {{ ref('int_stock_metrics') }}
+    
+    {% if is_incremental() %}
+        -- Only process rows newer than the latest date already in this table
+        where trading_date > (select max(trading_date) from {{ this }})
+    {% endif %}
 ),
 
 company as (
