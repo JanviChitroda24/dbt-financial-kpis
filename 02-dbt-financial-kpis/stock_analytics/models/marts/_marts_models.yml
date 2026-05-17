@@ -206,3 +206,45 @@ models:
         description: "Annualized Sharpe: daily_sharpe × sqrt(252). >2 = Excellent, >1 = Good, >0 = Below Average, <0 = Negative."
       - name: sharpe_rating
         description: "Human-readable rating: Excellent, Good, Below Average, or Negative"
+
+  - name: fct_stock_vs_benchmark
+    description: "Monthly stock performance vs sector ETF benchmark. Calculates alpha — how much each stock beat or lagged its sector index. Grain: one row per ticker per month."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - ticker
+              - month_start
+    columns:
+      - name: ticker
+        description: "Stock ticker symbol"
+        tests:
+          - not_null
+      - name: month_start
+        description: "First day of the month"
+        tests:
+          - not_null
+      - name: sector
+        description: "GICS sector from fct_daily_stock_performance"
+      - name: trading_days
+        description: "Number of trading days in the month (minimum 15)"
+      - name: avg_daily_return
+        description: "Average daily return percentage for the month"
+      - name: cumulative_monthly_return
+        description: "Sum of daily returns for the month"
+      - name: benchmark_etf
+        description: "Sector ETF ticker (e.g., XLK for Technology)"
+      - name: daily_benchmark_return
+        description: "Approximate daily benchmark return from seed data"
+      - name: benchmark_monthly_return
+        description: "Estimated benchmark return for the month (daily × trading days)"
+      - name: monthly_alpha
+        description: "Stock monthly return minus benchmark monthly return. Positive = outperformance."
+      - name: relative_performance
+        description: "Ratio of stock return to benchmark return. >1 = outperforming, <1 = underperforming."
+      - name: alpha_signal
+        description: "Outperforming, Underperforming, or In Line vs benchmark"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Outperforming', 'Underperforming', 'In Line']
