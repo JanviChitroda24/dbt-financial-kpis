@@ -1,0 +1,7 @@
+sector,benchmark_etf,annual_return_2020,annual_return_2021,annual_return_2022,annual_return_2023,annual_return_2024,annual_return_2025,daily_benchmark_return
+Technology,XLK,43.89,34.52,-28.19,56.39,22.67,8.50,0.0337
+Financial Services,XLF,-1.67,34.83,-10.63,11.99,30.34,5.20,0.0206
+Healthcare,XLV,13.45,26.12,-1.95,2.06,4.28,3.80,0.0151
+Communication Services,XLC,23.61,16.58,-36.22,55.82,38.93,7.10,0.0282
+Consumer Cyclical,XLY,33.30,27.43,-37.03,42.40,27.92,6.40,0.0254
+Industrials,XLI,11.06,21.12,-5.50,18.07,17.34,4.90,0.0195
