@@ -13,12 +13,12 @@ st.caption("Powered by dbt Financial KPIs — querying mart tables directly")
 st.sidebar.header("Filters")
 
 # Get available tickers
-tickers_df = session.sql("SELECT DISTINCT ticker FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.DIM_COMPANY ORDER BY ticker").to_pandas()
+tickers_df = session.sql("SELECT DISTINCT ticker FROM MARKET_DATA_DB.MARTS.DIM_COMPANY ORDER BY ticker").to_pandas()
 all_tickers = tickers_df['TICKER'].tolist()
 selected_tickers = st.sidebar.multiselect("Select Tickers", all_tickers, default=['NVDA', 'AAPL', 'MSFT', 'TSLA', 'META'])
 
 # Get available sectors
-sectors_df = session.sql("SELECT DISTINCT sector FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.DIM_COMPANY ORDER BY sector").to_pandas()
+sectors_df = session.sql("SELECT DISTINCT sector FROM MARKET_DATA_DB.MARTS.DIM_COMPANY ORDER BY sector").to_pandas()
 all_sectors = sectors_df['SECTOR'].tolist()
 
 # Date range
@@ -47,7 +47,7 @@ with tab1:
         perf_df = session.sql(f"""
             SELECT trading_date, ticker, close_price, rsi_14d, rsi_signal,
                    ma_30d, ma_200d, volatility_30d, trend_signal_short, volume
-            FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.FCT_DAILY_STOCK_PERFORMANCE
+            FROM MARKET_DATA_DB.MARTS.FCT_DAILY_STOCK_PERFORMANCE
             WHERE ticker IN ('{ticker_list}')
               AND trading_date >= DATEADD(day, -{days_back}, CURRENT_DATE())
             ORDER BY trading_date DESC
@@ -81,7 +81,7 @@ with tab2:
         SELECT trading_date, sector, avg_sector_return_pct, sector_dispersion,
                avg_sector_rsi, sector_momentum, stock_count,
                bullish_count, bearish_count
-        FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.FCT_SECTOR_COMPARISON
+        FROM MARKET_DATA_DB.MARTS.FCT_SECTOR_COMPARISON
         WHERE trading_date >= DATEADD(day, -{days_back}, CURRENT_DATE())
         ORDER BY trading_date DESC
     """).to_pandas()
@@ -109,8 +109,8 @@ with tab3:
     sharpe_df = session.sql(f"""
         SELECT s.ticker, c.company_name, c.sector, s.month_start,
                s.annualized_sharpe, s.sharpe_rating, s.avg_daily_return, s.stddev_daily_return
-        FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.FCT_SHARPE_RATIO s
-        JOIN MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.DIM_COMPANY c ON s.ticker = c.ticker
+        FROM MARKET_DATA_DB.MARTS.FCT_SHARPE_RATIO s
+        JOIN MARKET_DATA_DB.MARTS.DIM_COMPANY c ON s.ticker = c.ticker
         WHERE s.month_start >= DATEADD(month, -6, CURRENT_DATE())
         ORDER BY s.month_start DESC, s.annualized_sharpe DESC
     """).to_pandas()
@@ -139,7 +139,7 @@ with tab4:
     alpha_df = session.sql(f"""
         SELECT ticker, sector, month_start, cumulative_monthly_return,
                benchmark_monthly_return, monthly_alpha, alpha_signal, benchmark_etf
-        FROM MARKET_DATA_DB.DBT_STOCK_ANALYTICS_MARTS.FCT_STOCK_VS_BENCHMARK
+        FROM MARKET_DATA_DB.MARTS.FCT_STOCK_VS_BENCHMARK
         WHERE month_start >= DATEADD(month, -6, CURRENT_DATE())
         ORDER BY month_start DESC, monthly_alpha DESC
     """).to_pandas()

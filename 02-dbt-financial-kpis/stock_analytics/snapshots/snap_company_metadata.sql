@@ -3,7 +3,7 @@
 {{
     config(
         target_database='MARKET_DATA_DB',
-        target_schema='DBT_STOCK_ANALYTICS_SNAPSHOTS',
+        target_schema='SNAPSHOTS',
         unique_key='ticker',
         strategy='check',
         check_cols=['sector', 'industry', 'market_cap', 'company_name'],

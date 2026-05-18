@@ -19,7 +19,7 @@ models:
   stock_analytics:
     staging:
       +materialized: view
-      +schema: staging
+      +schema: STAGING
       +tags: ['daily', 'staging']
       +meta:
         owner: janvi
@@ -27,7 +27,7 @@ models:
         layer: staging
     intermediate:
       +materialized: view
-      +schema: intermediate
+      +schema: INTERMEDIATE
       +tags: ['daily', 'intermediate']
       +meta:
         owner: janvi
@@ -35,7 +35,7 @@ models:
         layer: intermediate
     marts:
       +materialized: table
-      +schema: marts
+      +schema: MARTS
       +tags: ['daily', 'marts', 'financial']
       +meta:
         owner: janvi

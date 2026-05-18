@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: snapshots
     database: MARKET_DATA_DB
-    schema: DBT_STOCK_ANALYTICS_SNAPSHOTS
+    schema: SNAPSHOTS
     tables:
       - name: snap_company_metadata
         description: "SCD-2 snapshot of company metadata — tracks sector, industry, market cap changes over time"
