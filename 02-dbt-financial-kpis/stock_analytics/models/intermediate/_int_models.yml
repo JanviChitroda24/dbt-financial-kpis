@@ -66,3 +66,21 @@ models:
         description: "Upper Bollinger Band: bollinger_mid + (2 × 20-day standard deviation of close price). Price above this band suggests overbought."
       - name: bollinger_lower
         description: "Lower Bollinger Band: bollinger_mid - (2 × 20-day standard deviation of close price). Price below this band suggests oversold."
+
+  - name: int_missing_trading_days
+    description: "Identifies missing trading days per ticker. Uses the generate_date_spine macro to create a calendar, cross-joins with all tickers, and finds gaps excluding weekends. Classifies gaps as Market Holiday or Unexpected Gap."
+    columns:
+      - name: ticker
+        description: "Stock ticker"
+        tests:
+          - not_null
+      - name: missing_date
+        description: "Date where data was expected but not found"
+        tests:
+          - not_null
+      - name: gap_reason
+        description: "Market Holiday (known) or Unexpected Gap (potential data issue)"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Market Holiday', 'Unexpected Gap']
