@@ -9,19 +9,31 @@ models:
         tests:
           - not_null
       - name: ticker
-        description: "Stock ticker symbol"
+        description: "Stock ticker symbol (e.g., NVDA, AAPL). Foreign key to stg_company_metadata."
         tests:
           - not_null
+      - name: open_price
+        description: "Opening price for the trading day, rounded to 2 decimal places"
+      - name: high_price
+        description: "Highest price during the trading day, rounded to 2 decimal places"
+      - name: low_price
+        description: "Lowest price during the trading day, rounded to 2 decimal places"
       - name: close_price
-        description: "Closing price, rounded to 2 decimal places"
+        description: "Closing price for the trading day, rounded to 2 decimal places. Primary price used in all downstream calculations."
         tests:
           - not_null
       - name: volume
-        description: "Number of shares traded"
+        description: "Number of shares traded during the day"
       - name: _is_invalid_price
-        description: "Flag: true if close price is zero or negative"
+        description: "Data quality flag: true if close_price <= 0. Rows flagged here are excluded in intermediate layer."
       - name: _is_invalid_range
-        description: "Flag: true if high < low (data quality issue)"
+        description: "Data quality flag: true if high_price < low_price. Indicates corrupt source data."
+      - name: _loaded_at
+        description: "Timestamp when the row was loaded into Snowflake (audit trail from raw layer)"
+      - name: _source_file
+        description: "Source file name from the raw load operation"
+      - name: _batch_id
+        description: "Batch identifier for the load operation"
 
     tests:
       - unique:
@@ -35,5 +47,27 @@ models:
         tests:
           - unique
           - not_null
+      - name: company_name
+        description: "Full legal company name"
+        tests:
+          - not_null
+      - name: sector
+        description: "GICS sector classification (e.g., Technology, Financial Services, Healthcare)"
+        tests:
+          - not_null
+      - name: industry
+        description: "GICS industry classification (e.g., Semiconductors, Internet Content)"
+      - name: market_cap
+        description: "Market capitalization in USD as of data pull date"
       - name: market_cap_tier
         description: "Derived classification: Mega Cap (>$200B), Large Cap (>$10B), Mid Cap (>$2B), Small Cap (>$300M), Micro Cap"
+      - name: country
+        description: "Country of incorporation (e.g., United States)"
+      - name: exchange
+        description: "Exchange code — NMS = NASDAQ, NYQ = NYSE"
+      - name: _loaded_at
+        description: "Timestamp when the row was loaded into Snowflake"
+      - name: _source_file
+        description: "Source file name from the raw load operation"
+      - name: _batch_id
+        description: "Batch identifier for the load operation"
