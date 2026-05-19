@@ -1,0 +1,62 @@
+%% Stock Analytics dbt pipeline (LR view)
+%% Open in VS Code with a Mermaid extension, or paste into https://mermaid.live
+graph LR
+    subgraph Sources
+        A[raw_stock_prices<br/>39,772 rows]
+        B[raw_company_metadata<br/>25 rows]
+    end
+
+    subgraph "Staging (Views)"
+        C[stg_stock_prices<br/>Dedup + type cast + flags]
+        D[stg_company_metadata<br/>Clean + market cap tier]
+    end
+
+    subgraph "Snapshots"
+        E[snap_company_metadata<br/>SCD-2 check strategy]
+    end
+
+    subgraph "Intermediate (Views)"
+        F[int_stock_returns<br/>Daily returns + gain/loss]
+        G[int_stock_metrics<br/>RSI, Bollinger, MAs, volatility]
+        H[int_missing_trading_days<br/>Date spine gap detection]
+    end
+
+    subgraph "Marts (Tables)"
+        I[dim_company<br/>Dimension + SCD-2 history]
+        J[fct_daily_stock_performance<br/>INCREMENTAL - all KPIs]
+        K[fct_sector_comparison<br/>Sector aggregates]
+        L[fct_sharpe_ratio<br/>Risk-adjusted returns]
+        M[fct_stock_vs_benchmark<br/>Alpha vs sector ETF]
+        N[fct_crossover_signals<br/>Golden/Death Cross events]
+    end
+
+    subgraph "Seeds"
+        O[sector_benchmarks<br/>S&P 500 sector ETF returns]
+    end
+
+    subgraph "Consumers (Exposures)"
+        P[Executive Dashboard]
+        Q[Risk Analysis Report]
+        R[Sector Rotation Analysis]
+    end
+
+    A --> C
+    B --> D
+    B --> E
+    C --> F --> G
+    C --> H
+    D --> I
+    E --> I
+    G --> J
+    I --> J
+    J --> K
+    J --> L
+    J --> N
+    J --> M
+    O --> M
+    J --> P
+    I --> P
+    L --> Q
+    M --> Q
+    K --> R
+    M --> R
