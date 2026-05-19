@@ -1,0 +1,6 @@
+# 01: Snowflake Pipeline
+yfinance>=0.2.0
+pandas>=2.0.0
+
+# 02: dbt Financial KPIs
+dbt-snowflake>=1.7.0
