@@ -41,3 +41,5 @@ models:
         owner: janvi
         contains_pii: false
         layer: marts
+      +post-hook:
+        - "INSERT INTO MARKET_DATA_DB.AUDIT.DBT_RUN_LOG (model_name, row_count) SELECT '{{ this.name }}', COUNT(*) FROM {{ this }}"
