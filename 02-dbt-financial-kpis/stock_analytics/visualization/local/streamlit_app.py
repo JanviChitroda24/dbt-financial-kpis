@@ -53,7 +53,7 @@ date_map = {
 days_back = date_map[date_range]
 
 # -- Tabs --
-tab1, tab2, tab3, tab4 = st.tabs(["📊 Price & Signals", "📉 Sector Comparison", "⚖️ Sharpe Ratio", "🎯 Alpha vs Benchmark"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["📊 Price & Signals", "📉 Sector Comparison", "⚖️ Sharpe Ratio", "🎯 Alpha vs Benchmark", "⚡ Crossover Signals"])
 
 # =====================
 # TAB 1: Price & Signals
@@ -179,6 +179,53 @@ with tab4:
         ticker_alpha = alpha_df[alpha_df['TICKER'].isin(selected_tickers)]
         alpha_pivot = ticker_alpha.pivot_table(index='MONTH_START', columns='TICKER', values='MONTHLY_ALPHA')
         st.line_chart(alpha_pivot)
+
+# =====================
+# TAB 5: Crossover Signals
+# =====================
+with tab5:
+    st.subheader("Golden Cross & Death Cross Events")
+    
+    st.markdown("**Golden Cross** = 30d MA crosses above 200d MA (Bullish)")
+    st.markdown("**Death Cross** = 30d MA crosses below 200d MA (Bearish)")
+    
+    crossover_df = session.sql("""
+        SELECT c.signal_date, c.ticker, d.company_name, d.sector,
+               c.close_price, c.ma_30d, c.ma_200d,
+               c.signal_type, c.ma_spread_pct
+        FROM MARKET_DATA_DB.MARTS.FCT_CROSSOVER_SIGNALS c
+        JOIN MARKET_DATA_DB.MARTS.DIM_COMPANY d ON c.ticker = d.ticker
+        ORDER BY c.signal_date DESC
+    """).to_pandas()
+
+    # Summary metrics (Snowflake → pandas column names are uppercase)
+    total_golden = len(crossover_df[crossover_df['SIGNAL_TYPE'] == 'Golden Cross'])
+    total_death = len(crossover_df[crossover_df['SIGNAL_TYPE'] == 'Death Cross'])
+
+    st.metric("🟢 Total Golden Crosses", total_golden)
+    st.metric("🔴 Total Death Crosses", total_death)
+    st.metric("📊 Total Signals", len(crossover_df))
+
+    # Filter by signal type
+    signal_filter = st.radio("Filter by Signal", ["All", "Golden Cross", "Death Cross"], horizontal=True)
+
+    filtered_df = crossover_df.copy()
+    if signal_filter != "All":
+        filtered_df = filtered_df[filtered_df['SIGNAL_TYPE'] == signal_filter]
+
+    # Recent signals table
+    st.markdown("**All Crossover Events**")
+    st.dataframe(
+        filtered_df[['SIGNAL_DATE', 'TICKER', 'COMPANY_NAME', 'SECTOR', 'SIGNAL_TYPE',
+                     'CLOSE_PRICE', 'MA_30D', 'MA_200D', 'MA_SPREAD_PCT']],
+        hide_index=True, use_container_width=True
+    )
+
+    # Signals per ticker
+    st.markdown("**Signals by Ticker**")
+    ticker_signals = crossover_df.groupby(['TICKER', 'SIGNAL_TYPE']).size().reset_index(name='COUNT')
+    ticker_pivot = ticker_signals.pivot_table(index='TICKER', columns='SIGNAL_TYPE', values='COUNT', fill_value=0)
+    st.bar_chart(ticker_pivot)
 
 # -- Footer --
 st.divider()
