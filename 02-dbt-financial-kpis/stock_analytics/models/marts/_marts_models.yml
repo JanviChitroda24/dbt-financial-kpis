@@ -248,3 +248,33 @@ models:
           - accepted_values:
               arguments:
                 values: ['Outperforming', 'Underperforming', 'In Line']
+
+  - name: fct_crossover_signals
+    description: "Golden Cross and Death Cross events. Golden Cross = 30d MA crosses above 200d MA (bullish). Death Cross = 30d MA crosses below 200d MA (bearish). One row per crossover event per ticker."
+    columns:
+      - name: signal_date
+        description: "Date the crossover occurred"
+        tests:
+          - not_null
+      - name: ticker
+        description: "Stock ticker"
+        tests:
+          - not_null
+      - name: close_price
+        description: "Closing price on the crossover date"
+      - name: ma_30d
+        description: "30-day moving average at the time of crossover"
+      - name: ma_200d
+        description: "200-day moving average at the time of crossover"
+      - name: signal_type
+        description: "Golden Cross (bullish) or Death Cross (bearish)"
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Golden Cross', 'Death Cross']
+      - name: signal_description
+        description: "Human-readable description of the signal and what it means"
+      - name: ma_spread
+        description: "Absolute dollar distance between 30d and 200d MAs at crossover"
+      - name: ma_spread_pct
+        description: "Distance between MAs as percentage of 200d MA at crossover point. Higher = stronger signal."
