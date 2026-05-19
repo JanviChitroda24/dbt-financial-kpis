@@ -131,7 +131,7 @@ with tab3:
                s.annualized_sharpe, s.sharpe_rating, s.avg_daily_return, s.stddev_daily_return
         FROM MARKET_DATA_DB.MARTS.FCT_SHARPE_RATIO s
         JOIN MARKET_DATA_DB.MARTS.DIM_COMPANY c ON s.ticker = c.ticker
-        WHERE s.month_start >= DATEADD(month, -6, CURRENT_DATE())
+        WHERE s.month_start >= DATEADD(day, -{days_back}, CURRENT_DATE())
         ORDER BY s.month_start DESC, s.annualized_sharpe DESC
     """).to_pandas()
     
@@ -160,7 +160,7 @@ with tab4:
         SELECT ticker, sector, month_start, cumulative_monthly_return,
                benchmark_monthly_return, monthly_alpha, alpha_signal, benchmark_etf
         FROM MARKET_DATA_DB.MARTS.FCT_STOCK_VS_BENCHMARK
-        WHERE month_start >= DATEADD(month, -6, CURRENT_DATE())
+        WHERE month_start >= DATEADD(day, -{days_back}, CURRENT_DATE())
         ORDER BY month_start DESC, monthly_alpha DESC
     """).to_pandas()
     
