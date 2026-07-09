@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 {#
   Custom generic test: No entity should have two "current" records simultaneously.
   

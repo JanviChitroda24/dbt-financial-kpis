@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 {#
   Calculate Relative Strength Index (RSI) — a momentum oscillator.
   RSI ranges from 0 to 100:

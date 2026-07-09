@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 -- ============================================================================
 -- Intermediate: rolling financial metrics computed via macros
 -- ============================================================================

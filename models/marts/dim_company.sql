@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 -- ============================================================================
 -- Dimension: company reference data with SCD-2 history
 -- ============================================================================

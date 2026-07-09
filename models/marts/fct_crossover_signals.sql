@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 -- Golden Cross / Death Cross detection
 -- Golden Cross: 30-day MA crosses ABOVE 200-day MA (bullish signal)
 -- Death Cross: 30-day MA crosses BELOW 200-day MA (bearish signal)

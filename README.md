@@ -1,4 +1,4 @@
-# 📊 dbt Financial KPIs — Stock Analytics Pipeline
+# 📊 dbt Financial KPIs: Stock Analytics Pipeline
 
 A production-grade dbt project that transforms raw stock market data into a governed, tested analytics layer with financial KPIs. Built on Snowflake with 25 tickers, 5+ years of daily OHLCV data.
 
@@ -81,7 +81,7 @@ Mermaid source (edit or export PNG from [mermaid.live](https://mermaid.live)): [
 
 The same LR pipeline as embedded Mermaid above, exported for docs and slideshows:
 
-![Architecture pipeline — sources through marts to consumers](diagrams/architecture_pipeline.png)
+![Architecture pipeline: sources through marts to consumers](diagrams/architecture_pipeline.png)
 
 ### dbt lineage graph (`dbt docs`)
 
@@ -112,7 +112,7 @@ Lineage captured from **`dbt docs generate`** → **docs** UI (shows models, sou
 `fct_daily_stock_performance` uses `incremental` with `merge` strategy. On a daily run, instead of rebuilding 39,772 rows, it processes only new rows (typically ~25). At production scale with millions of rows, this is the difference between a 30-minute run and a 5-second run.
 
 ### Why SCD-2 with check strategy instead of timestamp?
-The raw company metadata table doesn't have a reliable `updated_at` column. The `check` strategy compares actual column values between runs — if sector or market cap changes, it creates a new historical record. This is more robust than relying on timestamps that may not update.
+The raw company metadata table doesn't have a reliable `updated_at` column. The `check` strategy compares actual column values between runs, and if sector or market cap changes, it creates a new historical record. This is more robust than relying on timestamps that may not update.
 
 ### Why NULL instead of partial-window moving averages?
 A "30-day moving average" computed from 5 days of data is misleading. Our macros return NULL until the full window is available. This prevents analysts from drawing conclusions on insufficient data.
@@ -121,7 +121,7 @@ A "30-day moving average" computed from 5 days of data is misleading. Our macros
 SQL doesn't support recursive calculations natively. Our RSI uses simple moving average of gains/losses, which is directionally accurate but may differ by 1-3 points from platforms like Bloomberg. The two-CTE pattern (gains/losses in one CTE, averaging in another) avoids Snowflake's nested window function limitation.
 
 ### Why flag at staging, filter at intermediate?
-Invalid prices and inverted high/low ranges are flagged in staging but not removed. The intermediate layer filters them out. This preserves the full audit trail — you can always query staging to see what was excluded and why.
+Invalid prices and inverted high/low ranges are flagged in staging but not removed. The intermediate layer filters them out. This preserves the full audit trail. You can always query staging to see what was excluded and why.
 
 ---
 
@@ -137,7 +137,7 @@ Invalid prices and inverted high/low ranges are flagged in staging but not remov
 | Source freshness | 2 | Warn after 2 days, error after 7 |
 | Missing data (gap detection) | 3 | Date spine identifies holidays vs unexpected gaps |
 
-The custom generic test `no_duplicate_active_records` catches the #1 SCD-2 bug — two "current" rows for the same entity. This is the same pattern that caught a real bug during my internship at CCI.
+The custom generic test `no_duplicate_active_records` catches the #1 SCD-2 bug: two "current" rows for the same entity. This is the same pattern that caught a real bug during my internship at CCI.
 
 ---
 
@@ -155,21 +155,21 @@ Interactive 5-tab dashboard (local Snowpark and Snowflake Streamlit) querying ma
 
 Sample outputs (see `diagrams/` for more numbered screenshots):
 
-### Tab 1 — Price & signals
+### Tab 1: Price & signals
 
-![Streamlit — Price & Signals](diagrams/01_streamlit_price_signals.png)
+![Streamlit: Price & Signals](diagrams/01_streamlit_price_signals.png)
 
-### Tab 2 — Sector comparison
+### Tab 2: Sector comparison
 
-![Streamlit — Sector comparison](diagrams/03_streamlit_sector_comparison.png)
+![Streamlit: Sector comparison](diagrams/03_streamlit_sector_comparison.png)
 
-### Tab 4 — Alpha vs sector benchmark
+### Tab 4: Alpha vs sector benchmark
 
-![Streamlit — Alpha vs benchmark](diagrams/06_streamlit_alpha_benchmark_1.png)
+![Streamlit: Alpha vs benchmark](diagrams/06_streamlit_alpha_benchmark_1.png)
 
-### Tab 5 — Golden Cross / Death Cross
+### Tab 5: Golden Cross / Death Cross
 
-![Streamlit — Crossover signals](diagrams/09_streamlit_crossover_2.png)
+![Streamlit: Crossover signals](diagrams/09_streamlit_crossover_2.png)
 
 Additional captures for **Sharpe** and **Alpha** tab variants live in `diagrams/` (`04_`, `05_`, `07_`).
 
@@ -254,7 +254,7 @@ stock_analytics/
 │   ├── architecture_pipeline.mmd
 │   ├── architecture_pipeline.png
 │   ├── dbt_lineage.png
-│   └── 01_ … 09_streamlit_*.png   # README uses 01, 03, 06, 09 — rest optional
+│   └── 01_ … 09_streamlit_*.png   # README uses 01, 03, 06, 09, rest optional
 ├── docs/
 │   └── DATA_DICTIONARY.md         # Full column definitions + business rules
 ├── macros/
@@ -286,7 +286,7 @@ stock_analytics/
 
 ## Connection to Professional Experience
 
-**CCI Internship (SCD-2 + Data Quality):** Built a reference data platform using Dagster with SCD-2 tracking across vendor tables. The custom generic test in this project (`no_duplicate_active_records`) directly maps to a real bug I caught at CCI — multiple vendor feeds creating duplicate "current" records.
+**CCI Internship (SCD-2 + Data Quality):** Built a reference data platform using Dagster with SCD-2 tracking across vendor tables. The custom generic test in this project (`no_duplicate_active_records`) directly maps to a real bug I caught at CCI: multiple vendor feeds creating duplicate "current" records.
 
 **TCS (Data Quality at Scale):** Implemented multi-layered validation on revenue assurance pipelines. The staging-level flags + intermediate-level filtering pattern in this project mirrors the approach that reduced production errors by ~40% at TCS.
 
@@ -305,4 +305,9 @@ stock_analytics/
 
 ---
 
-*Built by [Janvi Chitroda](https://github.com/JanviChitroda24) — Data Engineer | Northeastern University*
+## License
+All rights reserved. See [LICENSE](LICENSE) for usage terms.
+
+---
+
+*Built by [Janvi Chitroda](https://github.com/JanviChitroda24), Data Engineer | Northeastern University*

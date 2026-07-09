@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 -- ============================================================================
 -- Fact table: stock performance vs sector benchmark
 -- ============================================================================

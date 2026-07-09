@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 {# 
   Calculate a moving average over a specified window.
   

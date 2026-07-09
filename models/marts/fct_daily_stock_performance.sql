@@ -1,3 +1,4 @@
+-- Author: Janvi Chitroda | github.com/JanviChitroda24
 -- ============================================================================
 -- Fact table: daily stock performance with all financial KPIs
 -- ============================================================================
